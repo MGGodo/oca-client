@@ -21,20 +21,17 @@ client = Client(
     debug           = True,
     max_workers     = 2,
     bucket_id       = "o5v695jllc3b",
-    log_output_path = os.environ.get("MICTLANX_CLIENT_LOG_PATH","/mictlanx/client")
+    log_output_path = os.environ.get("MICTLANX_CLIENT_LOG_PATH","./mictlanx/client")
 )
-
-
-
 
 
 class TestOCAPI(unittest.TestCase):
 
-    oca_client = OCAClient(
-        hostname="localhost",
-        port=5000
-    )
-    # oca_client = OCAClient(hostname="alpha.tamps.cinvestav.mx/ocapi",port=-1)
+    # oca_client = OCAClient(
+    #     hostname="localhost",
+    #     port=5000
+    # )
+    oca_client = OCAClient(hostname="alpha.tamps.cinvestav.mx/ocapi",port=-1)
     
 
 
@@ -51,18 +48,22 @@ class TestOCAPI(unittest.TestCase):
 
     @unittest.skip("")
     def test_create_catalog_from_json(self):
-        # catalog   = Catalog.from_json("/home/nacho/Programming/Python/oca-api/data/iarc_groups_catalog.json")
-        # catalog = Catalog.from_json("/home/nacho/Programming/Python/oca-api/data/states_new.json")
-        # catalog = Catalog.from_json("/home/nacho/Programming/Python/oca_api/data/year_new.json")
-        # catalog = Catalog.from_json("/home/nacho/Programming/Python/oca-client/data/catalogs/years.json")
-        # catalog = Catalog.from_json("/home/nacho/Programming/Python/oca-client/data/catalogs/iarc.json")
-        # catalog = Catalog.from_json("/home/nacho/Programming/Python/oca-client/data/catalogs/contaminantes.json")
-        # catalog = Catalog.from_json("/home/nacho/Programming/Python/oca-client/data/catalogs/product_type.json")
-        # catalog = Catalog.from_json("/home/nacho/Programming/Python/oca-client/data/catalogs/states.json")
-        # catalog = Catalog.from_json("/home/nacho/Programming/Python/oca-client/data/catalogs/sustancias.json")
-        catalog = Catalog.from_json("/home/nacho/Programming/Python/oca-client/data/catalogs/transferencias.json")
-        res     = TestOCAPI.oca_client.create_catalog(catalog=catalog)
-        print(res)
+
+        # CARGA DE N CATALOGOS
+        N  = 2500
+        t1 = T.time()
+        for i in range(N):
+            catalog = Catalog.from_json("/home/migodinez/oca-client/data/catalogs/municipios.json") # Cargar catálogo desde JSON
+            catalog.cid = f"citiestestqwerty2500{i}" # Cambiar el CID para cada iteración
+            res     = TestOCAPI.oca_client.create_catalog(catalog=catalog) # Crear el catálogo
+        t2 = T.time()
+        print(f"Tiempo de prueba: {t2-t1}") # Imprimir el tiempo total de ejecución
+
+        # CARGAR UN SOLO CATALOGO
+        # catalog = Catalog.from_json("/home/migodinez/oca-client/data/catalogs/states.json")
+        # res     = TestOCAPI.oca_client.create_catalog(catalog=catalog)
+        # print(res)
+
         return self.assertTrue(res.is_ok)
 
     @unittest.skip("")
@@ -96,8 +97,6 @@ class TestOCAPI(unittest.TestCase):
         )
         return self.assertTrue(res.is_ok)
 
-
-
     @unittest.skip("")
     def test_delete_observatory(self):
         res = TestOCAPI.oca_client.create_observatory(
@@ -108,7 +107,6 @@ class TestOCAPI(unittest.TestCase):
         del_res = TestOCAPI.oca_client.delete_observatory(obid=obid)
         return self.assertTrue(del_res.is_ok)
     
-
     @unittest.skip("")
     def test_update_observatory_catalogs(self):     
         obid = "0z1gdxcb5ne4"
@@ -166,28 +164,42 @@ class TestOCAPI(unittest.TestCase):
 
         # catalog = Catalog.from_json("/home/nacho/Programming/Python/oca-api/data/cie_cancer_new.json")
 
-    @unittest.skip("")
+    # @unittest.skip("")
     def test_delete_catalog(self):
-        catalog = Catalog(
-            cid="",
-            display_name="Catalogo",
-            items= [
-                CatalogItem(
-                    value="A",
-                    display_name="SUB",
-                    code=0,
-                    description="A Substance", 
-                    metadata={
-                        "some":"data"
-                    }
-                )
-            ],
-            kind="SOME"
-        )
-        res = TestOCAPI.oca_client.create_catalog(catalog=catalog)
-        self.assertTrue(res.is_ok)
-        cid = res.unwrap()
-        del_res = TestOCAPI.oca_client.delete_catalog(cid = cid)
+        # catalog = Catalog(
+        #     cid="",
+        #     display_name="Catalogo",
+        #     items= [
+        #         CatalogItem(
+        #             value="A",
+        #             display_name="SUB",
+        #             code=0,
+        #             description="A Substance", 
+        #             metadata={
+        #                 "some":"data"
+        #             }
+        #         )
+        #     ],
+        #     kind="SOME"
+        # )
+        # res = TestOCAPI.oca_client.create_catalog(catalog=catalog)
+        # self.assertTrue(res.is_ok)
+        # cid = res.unwrap()
+        # del_res = TestOCAPI.oca_client.delete_catalog(cid = cid)
+
+        # ELIMINACIÓN DE N CATALOGOS
+        N  = 2500
+        t1 = T.time()
+        for i in range(N):
+            cid = f"citiestestqwerty2500{i}" # CID del catálogo a eliminar en cada iteración
+            del_res = TestOCAPI.oca_client.delete_catalog(cid) # Eliminar el catálogo
+        t2 = T.time()
+        print(f"Tiempo de prueba: {t2-t1}") # imprimir el tiempo total de ejecución
+
+        # ELIMINACIÓN DE UN SOLO CATALOGO POR CID
+        # cid = "statetestqwerty2500"
+        # del_res = TestOCAPI.oca_client.delete_catalog(cid)
+
         return self.assertTrue(del_res.is_ok)
     
     @unittest.skip("")
@@ -196,16 +208,22 @@ class TestOCAPI(unittest.TestCase):
         res = TestOCAPI.oca_client.get_catalog(cid = cid)
         return self.assertTrue(res.is_ok)
    
-    # @unittest.skip("")
+    @unittest.skip("")
     def test_get_catalogs(self):
-        N  = 1000
+
+        # OBTENER TODOS LOS CATÁLOGOS N CANTIDAD DE VECES
+        N  = 2500
         t1 = T.time()
         for i in range(N):
-            res = TestOCAPI.oca_client.get_catalogs()
+            res = TestOCAPI.oca_client.get_catalogs() # Obtener todos los catálogos
         t2 = T.time()
-        print(f"Tiempo de prueba: {(t2-t1)/N}")
-            # print(response_time)
-        # return self.assertTrue(res.is_ok)
+        print(f"Tiempo de prueba: {(t2-t1)}") # Imprimir el tiempo total de ejecución
+        
+        # OBTENER TODOS LOS CATÁLOGOS UNA VEZ
+        # res = TestOCAPI.oca_client.get_catalogs()
+        # # print(response_time)
+
+        return self.assertTrue(res.is_ok)
         
    
     @unittest.skip("")
@@ -224,7 +242,6 @@ class TestOCAPI(unittest.TestCase):
         )
         res = TestOCAPI.oca_client.query_products(obid=obid,filter=filter)
         return self.assertTrue(res.is_ok)
-
 
     @unittest.skip("")
     def test_upload_products(self):

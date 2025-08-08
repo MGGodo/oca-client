@@ -10,8 +10,8 @@ from oca.log import Log
 import logging
 
 log = Log(
-    name                   = "prueba_miguel" ,
-    path                   = "/log" ,
+    name                   = "test_catalogs_2500" , # Nombre del log file
+    path                   = "./logs" ,
     console_handler_filter = lambda record: True ,
     file_handler_filter    = lambda record: record.levelno == logging.INFO
 )
@@ -87,23 +87,61 @@ class OCAClient(object):
         
     def create_catalog(self,catalog:Catalog)->Result[str,Exception]:
         try:
+            # Estampa de tiempo inicial
+            t1 = T.time()
+
             if catalog.cid == "":
                 catalog.cid = nanoid(alphabet=OBSERVATORY_ID_ALPHABET, size=OBSERVATORY_ID_SIZE)
             data = catalog.model_dump()
             response = R.post(url=self.catalogs_url,json=data)
             response.raise_for_status()
+
+            # Estampa de tiempo final
+            t2 = T.time()
+
+            # Cálculo del tiempo de respuesta
+            response_time = t2 - t1
+
+            # Registro de la información en el log
+            log.info({
+                "event":"CREATE.CATALOG",
+                "start_time":t1,
+                "end_time":t2,
+                "url":self.catalogs_url,
+                "response_time":response_time
+            },)
+
             return Ok(catalog.cid)
         except Exception as e:
             return Err(e)
         
     def delete_catalog(self,cid:str)->Result[str,Exception]:
         try:
+            # Estampa de tiempo inicial
+            t1 = T.time()
+
             url = "{}/{}".format(self.catalogs_url,cid)
             response = R.delete(url=url)
             response.raise_for_status()
+
+            # Estampa de tiempo final
+            t2 = T.time()
+            # Cálculo del tiempo de respuesta
+            response_time = t2 - t1
+
+            # Registro de la información en el log
+            log.info({
+                "event":"DELETE.CATALOG",
+                "start_time":t1,
+                "end_time":t2,
+                "url":self.catalogs_url,
+                "response_time":response_time
+            },)
+
             return Ok(cid)
         except Exception as e:
             return Err(e)
+
     def get_catalog(self,cid:str)->Result[Catalog,Exception]:
         try:
             url = "{}/{}".format(self.catalogs_url,cid)
@@ -118,23 +156,27 @@ class OCAClient(object):
         try:
             # Estampa de tiempo inicial
             t1 = T.time()
-            # Flecha punteada negra
+            
             response = R.get(url=self.catalogs_url)
             # Verificador de errores
             response.raise_for_status()
-            # Flecha punteda roja
+            
             data     = response.json()
-
             catalogs = list(map(lambda x: Catalog(**x), data))
+
+            # Estampa de tiempo final
             t2 = T.time()
+            # Cálculo del tiempo de respuesta
             response_time = t2 - t1
+
+            # Registro de la información en el log
             log.info({
                 "event":"GET.CATALOGS",
                 "start_time":t1,
                 "end_time":t2,
                 "url":self.catalogs_url,
                 "response_time":response_time
-            })
+            },)
             return Ok(catalogs)
         except Exception as e:
             return Err(e)
